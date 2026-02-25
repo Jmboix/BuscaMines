@@ -1,0 +1,298 @@
+<!doctype html>
+<title>Visualizing 2D arrays</title>
+<style>
+    #stage {
+        position: relative;
+    }
+
+    .cell {
+        position: absolute;
+        width: 30px;
+        height: 30px;
+        border: 1px solid black;
+        background-color: white;
+    }
+
+    .textNumBombes,
+    .valorNumBombes {
+        display: inline;
+    }
+
+    .textNumNoBombesTrobades,
+    .valorNumNoBombesTrobades {
+        display: inline;
+    }
+
+    .textNumNoBombes,
+    .valorNumNoBombes {
+        display: inline;
+    }
+     .textNumNBombesMarcades,
+    .valorNumBombesMarcades {
+        display: inline;
+    }
+</style>
+<div class="numBombes">
+    <p class="textNumBombes">Número de bombes: </p>
+    <p class="valorNumBombes">sss</p>
+</div>
+<div class="numNoBombes">
+    <p class="textNumNoBombes">Número de Caselles buides: </p>
+    <p class="valorNumNoBombes">rrrr</p>
+</div>
+<div class="numNoBombesTrobades">
+    <p class="textNumNoBombesTrobades">Número de caselles buides trobades: </p>
+    <p class="valorNumNoBombesTrobades">rrrr</p>
+</div>
+<div class="numBombesMarcades">
+    <p class="textNumNBombesMarcades">Número de Bombes Marcades: </p>
+    <p class="valorNumBombesMarcades">rrrr</p>
+</div>
+<button id="toggleBtn" class="btn">No marcat</button>
+<style>
+    .btn {
+        padding: 10px 18px;
+        font-size: 12px;
+        border-radius: 6px;
+        border: 2px solid #555;
+        background-color: white;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn.active {
+        background-color: #4CAF50;
+        color: white;
+        border-color: #4CAF50;
+    }
+</style>
+
+
+<div id="stage"></div>
+
+
+<script>
+    let fila;
+    let columna;
+    let tauler = [];
+    let taulerClicat = [];
+    let valor;
+    let numBombes = 20;
+    let numBombesNoTrobades = 0;
+    let primeraCasellaClicada = false;
+    const valorNumBombes = document.querySelector(".valorNumBombes");
+    const valorNumNoBombes = document.querySelector(".valorNumNoBombes");
+    const valorNumNoBombesTrobades = document.querySelector(".valorNumNoBombesTrobades");
+    const valorBombesMarcades = document.querySelector(".valorNumBombesMarcades");
+    const btn = document.getElementById("toggleBtn");
+
+
+
+    fila = 10;
+    columna = 10;
+    valor = 0;
+    valorNumBombes.textContent = numBombes;
+    valorNumNoBombes.textContent = fila * columna - numBombes;
+    valorNumNoBombesTrobades.textContent = 0;
+    valorBombesMarcades.textContent = 0;
+
+
+    inicialitzaTaula(fila, columna, valor);
+    omplaTaulaBombes(numBombes)
+    omplaNumBombes();
+    imprimeixTaula();
+    imprimeixTaulaVisual();
+    imprimeixTaulaVisual();
+
+
+    function omplaTaulaBombes(numBombes) {
+        let count = 0;
+        while (count < numBombes) {
+            let filaAleatoria = Math.floor(Math.random() * fila);
+            let columnaAleatoria = Math.floor(Math.random() * columna);
+            if (tauler[filaAleatoria][columnaAleatoria] !== "B") {
+                tauler[filaAleatoria][columnaAleatoria] = "B";
+                count++;
+            }
+        }
+
+    }
+
+    function inicialitzaTaula(fila, columna, valor) {
+        for (let i = 0; i < fila; i++) {
+            tauler[i] = [];
+            taulerClicat[i] = [];
+            for (let j = 0; j < columna; j++) {
+                tauler[i][j] = "_";
+                taulerClicat[i][j] = false;
+            }
+        }
+    }
+
+    function imprimeixTaula() {
+        for (let i = 0; i < fila; i++) {
+            let text = "";
+            for (let j = 0; j < columna; j++) {
+                text += tauler[i][j] + "\t";
+            }
+            console.log(text);
+        }
+    }
+
+    function imprimeixTaulaVisual() {
+        const stage = document.getElementById("stage");
+        stage.innerHTML = "";
+        let numBombesMarcades = 0;
+        for (let i = 0; i < fila; i++) {
+            for (let j = 0; j < columna; j++) {
+                const cell = document.createElement("div");
+                cell.className = "cell";
+                cell.style.top = i * 30 + "px";
+                cell.style.left = j * 30 + "px";
+                // Miro si la casella ha estat clicada o no
+                // Si ha estat clicada, mostro el seu contingut (bomba o número)
+                if (taulerClicat[i][j] == true) {
+
+                    if (tauler[i][j] === "_") {
+                        cell.textContent = "";
+                    } else {
+                        cell.textContent = tauler[i][j];
+                    }
+                    //Make it black if it's a "1"
+                    if (tauler[i][j] === 'B') {
+                        cell.style.backgroundColor = "pink";
+                    }
+                // Si la casella no ha estat clicada, mostro una casella buida que es pot clicar per revelar el seu contingut
+                } else if (taulerClicat[i][j] == false) {
+                    cell.style.backgroundColor = "lightgray";
+                    cell.style.cursor = "pointer";
+
+                    cell.addEventListener("click", () => {
+                        casellaClicada(i, j);
+                    });
+                // Si la casella està marcada com a bomba, mostro una "B" i permeto desmarcar-la
+                } else {
+                    numBombesMarcades++;
+                    valorBombesMarcades.textContent = numBombesMarcades;
+                    cell.style.backgroundColor = "lightgray";
+                    cell.style.cursor = "pointer";
+
+                    cell.addEventListener("click", () => {
+                        casellaClicada(i, j);
+                    });
+                   // cell.innerHTML = '<img src="imatges/bomb.ico" alt="A">'
+
+                    const img = document.createElement("img");
+img.src = "imatges/bomb.ico.ico"; // o b.ico
+img.alt = "";
+img.style.width = "100%";
+img.style.height = "100%";
+img.style.objectFit = "contain"; // o "cover"
+
+cell.appendChild(img);
+                    //cell.textContent = "B";
+                }
+                //cell.textContent = tauler[i][j] === "_" ? "" : tauler[i][j];
+                cell.style.textAlign = "center";
+                cell.style.verticalAlign = "middle";
+                stage.appendChild(cell);
+
+            }
+        }
+    }
+
+    function casellaClicada(i, j) {
+        if (!primeraCasellaClicada) {
+            primeraCasellaClicada = true;
+            while (tauler[i][j] !== "_") {
+                tauler = [];
+                taulerClicat = [];
+                inicialitzaTaula(fila, columna, valor);
+                omplaTaulaBombes(numBombes);
+                omplaNumBombes();
+            }
+        }
+        if (btn.classList.contains("active")) {
+            if (taulerClicat[i][j] == "B") {
+                taulerClicat[i][j] = false;
+            } else
+                taulerClicat[i][j] = "B";
+        } else {
+            taulerClicat[i][j] = true;
+
+
+            if (tauler[i][j] === "B") {
+                alert("Has perdut!");
+                // return;
+            } else if (tauler[i][j] === "_") {
+                desmarcaCasellesAlVoltant(i, j);
+                numBombesNoTrobades++;
+            } else {
+                numBombesNoTrobades++;
+
+            }
+        }
+
+        valorNumNoBombesTrobades.textContent = numBombesNoTrobades;
+        imprimeixTaulaVisual();
+        if (numBombesNoTrobades === numBombes) {
+            alert("Has guanyat!");
+        }
+    }
+    function desmarcaCasellesAlVoltant(filaActual, columnaActual) {
+        for (let i = filaActual - 1; i <= filaActual + 1; i++) {
+            for (let j = columnaActual - 1; j <= columnaActual + 1; j++) {
+                if (i >= 0 && i < fila && j >= 0 && j < columna) {
+                    if (!taulerClicat[i][j]) {
+                        taulerClicat[i][j] = true;
+                        numBombesNoTrobades++;
+                        if (tauler[i][j] === "_") {
+                            desmarcaCasellesAlVoltant(i, j);
+                        } else if (tauler[i][j] !== "B") {
+                            //numBombesNoTrobades++;
+                            valorNumNoBombesTrobades.textContent = numBombesNoTrobades;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+
+    btn.addEventListener("click", () => {
+        btn.classList.toggle("active");
+
+        if (btn.classList.contains("active")) {
+            btn.textContent = "Bomba";
+        } else {
+            btn.textContent = "No Bomba";
+        }
+    });
+
+    function omplaNumBombes() {
+        for (let i = 0; i < fila; i++) {
+            for (let j = 0; j < columna; j++) {
+                if (tauler[i][j] !== "B") {
+                    let numBombesAlVoltant = comptaBombesAlVoltant(i, j);
+                    if (numBombesAlVoltant !== 0) {
+                        tauler[i][j] = numBombesAlVoltant;
+                    }
+                }
+            }
+        }
+    }
+
+    function comptaBombesAlVoltant(filaActual, columnaActual) {
+        let count = 0;
+        for (let i = filaActual - 1; i <= filaActual + 1; i++) {
+            for (let j = columnaActual - 1; j <= columnaActual + 1; j++) {
+                if (i >= 0 && i < fila && j >= 0 && j < columna) {
+                    if (tauler[i][j] === "B") {
+                        count++;
+                    }
+                }
+            }
+        }
+        return count;
+    }
+</script>
